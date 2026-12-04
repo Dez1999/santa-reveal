@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Secret Santa pick</title>
+  <style>:root {
+  --pine: #143528;
+  --pine-deep: #0c241c;
+  --cream: #fff8ee;
+  --cream-soft: #f4ead8;
+  --berry: #b4232c;
+  --berry-dark: #8e1b22;
+  --gold: #c9a227;
+  --gold-light: #e8d48b;
+  --ink: #1c1714;
+  --muted: #5c534b;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: Georgia, "Palatino Linotype", Palatino, "Times New Roman", serif;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 12% 8%, rgba(255, 255, 255, 0.18) 0 2px, transparent 3px),
+    radial-gradient(circle at 78% 14%, rgba(255, 255, 255, 0.16) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 40% 40%, rgba(255, 255, 255, 0.12) 0 1px, transparent 2px),
+    radial-gradient(circle at 88% 62%, rgba(255, 255, 255, 0.14) 0 2px, transparent 3px),
+    radial-gradient(circle at 18% 78%, rgba(255, 255, 255, 0.1) 0 1px, transparent 2px),
+    linear-gradient(165deg, var(--pine) 0%, var(--pine-deep) 55%, #1a1020 100%);
+  line-height: 1.55;
+}
+
+.snow {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.snow span {
+  position: absolute;
+  top: -12%;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.9rem;
+  animation: fall linear infinite;
+}
+
+.snow span:nth-child(1) { left: 8%; animation-duration: 11s; animation-delay: -2s; }
+.snow span:nth-child(2) { left: 22%; font-size: 1.2rem; animation-duration: 14s; animation-delay: -6s; }
+.snow span:nth-child(3) { left: 41%; animation-duration: 10s; animation-delay: -1s; }
+.snow span:nth-child(4) { left: 63%; font-size: 1.1rem; animation-duration: 16s; animation-delay: -8s; }
+.snow span:nth-child(5) { left: 79%; animation-duration: 12s; animation-delay: -4s; }
+.snow span:nth-child(6) { left: 91%; font-size: 0.75rem; animation-duration: 15s; animation-delay: -9s; }
+
+@keyframes fall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+  12% { opacity: 1; }
+  100% { transform: translateY(110vh) rotate(120deg); opacity: 0.15; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow span { animation: none; opacity: 0.35; top: 8%; }
+}
+
+.wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 26.5rem;
+  margin: 0 auto;
+  padding: 2.2rem 1.15rem 3rem;
+}
+
+.card {
+  background: var(--cream);
+  border-radius: 18px;
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.28),
+    inset 0 0 0 1px rgba(201, 162, 39, 0.35);
+  overflow: hidden;
+}
+
+.ribbon {
+  height: 14px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      var(--berry) 0 18px,
+      var(--berry-dark) 18px 22px,
+      var(--gold) 22px 28px,
+      var(--berry-dark) 28px 32px
+    );
+}
+
+.card-body {
+  padding: 1.55rem 1.4rem 1.75rem;
+}
+
+.ornament {
+  text-align: center;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  color: var(--berry);
+  margin: 0 0 0.45rem;
+}
+
+h1 {
+  font-size: 1.85rem;
+  font-weight: normal;
+  text-align: center;
+  margin: 0 0 0.35rem;
+  color: var(--pine-deep);
+}
+
+.holly {
+  display: flex;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 0.15rem 0 1rem;
+  color: var(--gold);
+  font-size: 1rem;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 0.95rem;
+  text-align: center;
+  margin: 0 0 1.25rem;
+}
+
+label {
+  display: block;
+  margin: 0 0 0.4rem;
+  font-size: 0.92rem;
+  color: var(--pine);
+}
+
+input[type="text"] {
+  width: 100%;
+  font: inherit;
+  padding: 0.7rem 0.8rem;
+  border: 1.5px solid #d7cbb6;
+  border-radius: 10px;
+  background: #fffdf8;
+  color: var(--ink);
+}
+
+input[type="text"]:focus {
+  outline: 2px solid var(--gold);
+  border-color: var(--gold);
+}
+
+button {
+  display: block;
+  width: 100%;
+  margin-top: 0.9rem;
+  font: inherit;
+  font-size: 1.02rem;
+  padding: 0.72rem 1rem;
+  cursor: pointer;
+  color: var(--cream);
+  background: linear-gradient(180deg, #c8313a, var(--berry-dark));
+  border: 0;
+  border-radius: 999px;
+  box-shadow: 0 8px 0 var(--pine-deep);
+}
+
+button:active {
+  transform: translateY(2px);
+  box-shadow: 0 6px 0 var(--pine-deep);
+}
+
+.hint, .error {
+  color: var(--berry);
+  text-align: center;
+  margin: 0.9rem 0 0;
+}
+
+.result {
+  margin-top: 1.25rem;
+  padding: 1.15rem 1rem 1.25rem;
+  text-align: center;
+  background:
+    linear-gradient(var(--cream-soft), var(--cream-soft)) padding-box,
+    linear-gradient(135deg, var(--gold-light), var(--berry), var(--gold)) border-box;
+  border: 2px solid transparent;
+  border-radius: 14px;
+}
+
+.result .draw {
+  margin: 0 0 0.45rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  color: var(--berry);
+}
+
+.result .for {
+  margin: 0 0 0.85rem;
+  color: var(--muted);
+}
+
+.result .pick-label {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--pine);
+}
+
+.result .pick {
+  margin: 0.2rem 0 0;
+  font-size: 1.7rem;
+  color: var(--pine-deep);
+}
+
+noscript p { text-align: center; }
+
+.desktop-only,
+.desktop-scene {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  body {
+    background:
+      radial-gradient(circle at 10% 6%, rgba(255, 255, 255, 0.22) 0 2px, transparent 3px),
+      radial-gradient(circle at 30% 18%, rgba(255, 255, 255, 0.14) 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 70% 10%, rgba(255, 255, 255, 0.18) 0 2px, transparent 3px),
+      radial-gradient(circle at 88% 28%, rgba(255, 255, 255, 0.12) 0 1px, transparent 2px),
+      radial-gradient(ellipse at 50% 120%, rgba(232, 212, 139, 0.12), transparent 46%),
+      linear-gradient(165deg, #1b4a36 0%, var(--pine-deep) 48%, #140c18 100%);
+  }
+
+  .wrap {
+    max-width: 28rem;
+    padding: 4.4rem 1.2rem 5rem;
+  }
+
+  .card {
+    background-image:
+      repeating-linear-gradient(
+        45deg,
+        rgba(180, 35, 44, 0.05) 0 10px,
+        rgba(201, 162, 39, 0.07) 10px 20px,
+        transparent 20px 36px
+      );
+    box-shadow:
+      0 24px 56px rgba(0, 0, 0, 0.38),
+      inset 0 0 0 1px rgba(201, 162, 39, 0.45);
+  }
+
+  .ribbon {
+    height: 18px;
+  }
+
+  .desktop-only {
+    display: block;
+  }
+
+  .garland.desktop-only {
+    display: flex;
+  }
+
+  .desktop-scene {
+    display: block;
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .hanging {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 110px;
+  }
+
+  .bauble {
+    position: absolute;
+    top: 0;
+    width: 22px;
+    height: 26px;
+    border-radius: 50%;
+    box-shadow: inset -4px -5px 0 rgba(0, 0, 0, 0.15), 0 6px 10px rgba(0, 0, 0, 0.25);
+  }
+
+  .bauble::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -34px;
+    width: 2px;
+    height: 34px;
+    margin-left: -1px;
+    background: var(--gold-light);
+  }
+
+  .bauble::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -6px;
+    width: 8px;
+    height: 8px;
+    margin-left: -4px;
+    border-radius: 2px;
+    background: var(--gold);
+  }
+
+  .bauble.red { background: radial-gradient(circle at 30% 30%, #f06, var(--berry)); }
+  .bauble.gold { background: radial-gradient(circle at 30% 30%, #fff1b0, var(--gold)); }
+  .bauble.green { background: radial-gradient(circle at 30% 30%, #8ed18a, #1f6b3a); }
+  .bauble:nth-child(odd) { top: 8px; }
+  .bauble:nth-child(even) { top: 22px; width: 18px; height: 22px; }
+
+  .tree {
+    position: absolute;
+    bottom: 0;
+    width: 180px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .tree-left { left: max(1.5rem, calc(50% - 28rem)); }
+  .tree-right { right: max(1.5rem, calc(50% - 28rem)); }
+
+  .tree-star {
+    color: var(--gold-light);
+    font-size: 1.6rem;
+    line-height: 1;
+    margin-bottom: -0.2rem;
+    text-shadow: 0 0 12px rgba(232, 212, 139, 0.8);
+  }
+
+  .tree-layer {
+    width: 0;
+    height: 0;
+    border-left: 70px solid transparent;
+    border-right: 70px solid transparent;
+    filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.2));
+  }
+
+  .tree-layer.a {
+    border-bottom: 70px solid #1f7a45;
+    border-left-width: 52px;
+    border-right-width: 52px;
+    z-index: 3;
+  }
+
+  .tree-layer.b {
+    border-bottom: 82px solid #18653a;
+    margin-top: -22px;
+    z-index: 2;
+  }
+
+  .tree-layer.c {
+    border-bottom: 96px solid #0f4f2d;
+    border-left-width: 86px;
+    border-right-width: 86px;
+    margin-top: -28px;
+    z-index: 1;
+  }
+
+  .tree-layer.a,
+  .tree-layer.b,
+  .tree-layer.c {
+    position: relative;
+  }
+
+  .tree-layer::after {
+    content: "• •  •";
+    position: absolute;
+    left: 50%;
+    top: 38px;
+    transform: translateX(-50%);
+    color: var(--gold-light);
+    font-size: 0.85rem;
+    letter-spacing: 0.35rem;
+    width: 90px;
+    text-align: center;
+  }
+
+  .tree-trunk {
+    width: 22px;
+    height: 38px;
+    background: #6b3f24;
+    border-radius: 2px 2px 0 0;
+    margin-top: -4px;
+    box-shadow: inset 0 0 0 2px #4a2a16;
+  }
+
+  .gifts {
+    position: absolute;
+    bottom: 10px;
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .gifts-left { left: max(2.4rem, calc(50% - 26.5rem)); }
+  .gifts-right { right: max(2.4rem, calc(50% - 26.5rem)); }
+
+  .gift {
+    position: relative;
+    border-radius: 3px;
+    box-shadow: 0 6px 10px rgba(0, 0, 0, 0.28);
+  }
+
+  .gift::before,
+  .gift::after {
+    content: "";
+    position: absolute;
+    background: var(--gold);
+  }
+
+  .gift::before {
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    margin-left: -3px;
+  }
+
+  .gift::after {
+    top: 38%;
+    left: 0;
+    right: 0;
+    height: 6px;
+  }
+
+  .gift.g1 { width: 54px; height: 42px; background: var(--berry); }
+  .gift.g2 { width: 36px; height: 30px; background: #1f6b3a; }
+  .gift.g3 { width: 44px; height: 24px; background: #3a6ea5; }
+
+  .extra-snow span:nth-child(1) { left: 4%; animation-duration: 18s; }
+  .extra-snow span:nth-child(2) { left: 16%; font-size: 1.4rem; animation-duration: 13s; }
+  .extra-snow span:nth-child(3) { left: 34%; animation-duration: 17s; }
+  .extra-snow span:nth-child(4) { left: 52%; font-size: 1.3rem; animation-duration: 11s; }
+  .extra-snow span:nth-child(5) { left: 68%; animation-duration: 19s; }
+  .extra-snow span:nth-child(6) { left: 84%; font-size: 1.5rem; animation-duration: 15s; }
+  .extra-snow span:nth-child(7) { left: 93%; animation-duration: 12s; }
+  .extra-snow span:nth-child(8) { left: 57%; font-size: 1.1rem; animation-duration: 21s; }
+
+  .garland {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    height: 28px;
+    padding: 0 1rem;
+    background: radial-gradient(circle at 10% 40%, #1f6b3a 4px, transparent 5px),
+                radial-gradient(circle at 30% 55%, var(--berry) 3px, transparent 4px),
+                radial-gradient(circle at 50% 35%, var(--gold) 4px, transparent 5px),
+                radial-gradient(circle at 70% 58%, #1f6b3a 3px, transparent 4px),
+                radial-gradient(circle at 90% 42%, var(--berry) 4px, transparent 5px),
+                #0f3d2e;
+  }
+}
+
+@media (min-width: 768px) and (prefers-reduced-motion: reduce) {
+  .extra-snow span { animation: none; opacity: 0.4; top: 12%; }
+}
+</style>
+</head>
+<body>
+  <div class="desktop-scene desktop-only" aria-hidden="true">
+  <div class="hanging">
+    <span class="bauble red" style="left:12%"></span>
+    <span class="bauble gold" style="left:28%"></span>
+    <span class="bauble green" style="left:46%"></span>
+    <span class="bauble red" style="left:64%"></span>
+    <span class="bauble gold" style="left:81%"></span>
+  </div>
+  <div class="tree tree-left">
+    <div class="tree-star">★</div>
+    <div class="tree-layer a"></div>
+    <div class="tree-layer b"></div>
+    <div class="tree-layer c"></div>
+    <div class="tree-trunk"></div>
+  </div>
+  <div class="tree tree-right">
+    <div class="tree-star">★</div>
+    <div class="tree-layer a"></div>
+    <div class="tree-layer b"></div>
+    <div class="tree-layer c"></div>
+    <div class="tree-trunk"></div>
+  </div>
+  <div class="gifts gifts-left">
+    <div class="gift g1"></div>
+    <div class="gift g2"></div>
+    <div class="gift g3"></div>
+  </div>
+  <div class="gifts gifts-right">
+    <div class="gift g2"></div>
+    <div class="gift g1"></div>
+    <div class="gift g3"></div>
+  </div>
+  <div class="snow extra-snow">
+    <span>❄</span><span>❅</span><span>❆</span><span>❄</span>
+    <span>❅</span><span>❄</span><span>❆</span><span>❅</span>
+  </div>
+</div>
+
+  <div class="snow" aria-hidden="true">
+    <span>❄</span><span>❅</span><span>❄</span><span>❆</span><span>❄</span><span>❅</span>
+  </div>
+  <main class="wrap">
+    <article class="card">
+      <div class="ribbon" aria-hidden="true"></div>
+      <div class="garland desktop-only" aria-hidden="true"></div>
+      <div class="card-body">
+        <p class="ornament">Family · Secret Santa</p>
+        <h1>Unwrap your pick</h1>
+        <p class="holly" aria-hidden="true">✦ ❄ ✦</p>
+        <p class="muted">Open this page in Safari or Chrome. Type the passphrase from your email. Do not share this page or passphrase.</p>
+        <form id="form">
+          <label for="passphrase">Passphrase</label>
+          <input id="passphrase" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+          <button type="submit">Reveal my pick</button>
+        </form>
+        <p id="status" class="hint" hidden></p>
+        <div id="result" class="result" hidden></div>
+        <noscript><p class="error">JavaScript is required to decrypt your pick in the browser.</p></noscript>
+      </div>
+    </article>
+  </main>
+  <script id="payload" type="application/json">{"v":1,"kdf":"pbkdf2-sha256","iter":210000,"salt":"8dcPB+YLfOUQUPZvpVvuaw==","iv":"aXyDkaZdzgE08Qj+181a9g==","ct":"1uNS9sgWTa4VmzklpOhZhYJamcKxZUl3geYEiDMKeCaBGR1rB4PSF4TPKeAiA1Zq+ax8bc63UGi3hg0gXd5HaLhdwUYFjvbpH+8K1l/kLto=","mac":"GFn5O1TBda7sxcnPwwBoz/odkyoj3JL1JE6dN+pkl+s="}</script>
+  <script>
+    function b64(s) {
+      const bin = atob(s);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+    function concat(parts) {
+      let n = 0;
+      for (const p of parts) n += p.length;
+      const out = new Uint8Array(n);
+      let o = 0;
+      for (const p of parts) { out.set(p, o); o += p.length; }
+      return out;
+    }
+    async function derive(passphrase, salt, iterations) {
+      const material = await crypto.subtle.importKey(
+        "raw", new TextEncoder().encode(passphrase), "PBKDF2", false, ["deriveBits"]
+      );
+      const bits = await crypto.subtle.deriveBits(
+        { name: "PBKDF2", salt, iterations, hash: "SHA-256" }, material, 512
+      );
+      const bytes = new Uint8Array(bits);
+      return { aes: bytes.slice(0, 32), mac: bytes.slice(32) };
+    }
+    async function reveal(passphrase, payload) {
+      const salt = b64(payload.salt);
+      const iv = b64(payload.iv);
+      const ct = b64(payload.ct);
+      const mac = b64(payload.mac);
+      const keys = await derive(passphrase.trim(), salt, payload.iter);
+      const macKey = await crypto.subtle.importKey(
+        "raw", keys.mac, { name: "HMAC", hash: "SHA-256" }, false, ["verify"]
+      );
+      const ok = await crypto.subtle.verify("HMAC", macKey, mac, concat([salt, iv, ct]));
+      if (!ok) throw new Error("wrong");
+      const aesKey = await crypto.subtle.importKey(
+        "raw", keys.aes, { name: "AES-CBC" }, false, ["decrypt"]
+      );
+      const plain = await crypto.subtle.decrypt({ name: "AES-CBC", iv }, aesKey, ct);
+      return JSON.parse(new TextDecoder().decode(plain));
+    }
+    const form = document.getElementById("form");
+    const status = document.getElementById("status");
+    const result = document.getElementById("result");
+    const payload = JSON.parse(document.getElementById("payload").textContent);
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      status.hidden = true;
+      result.hidden = true;
+      const passphrase = document.getElementById("passphrase").value;
+      try {
+        const pick = await reveal(passphrase, payload);
+        result.innerHTML =
+          '<p class="for"><strong></strong>, your Secret Santa pick is</p>' +
+          '<p class="pick"><strong></strong></p>';
+        result.querySelectorAll("strong")[0].textContent = pick.giver;
+        result.querySelectorAll("strong")[1].textContent = pick.receiver;
+        result.hidden = false;
+      } catch (err) {
+        status.textContent = "That passphrase did not work. Check the email and try again.";
+        status.hidden = false;
+      }
+    });
+  </script>
+</body>
+</html>
