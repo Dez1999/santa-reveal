@@ -35,6 +35,17 @@ python3 -m santa verify
 - `python3 -m santa draw`: real draw; writes reveal pages plus `delivery.csv` and `delivery.txt`.
 - `python3 -m santa verify`: after gifts are done, prints who got whom (with confirmation phrase).
 
+## Publishing updates
+
+Rerunning a command does **not** update the public GitHub Pages site by itself.
+
+`check`, `test`, and `draw` only change files on your machine (`reveal-site/`, delivery CSVs). The live site updates only after you commit and push from this folder again.
+
+- **`check`** — no pages written; nothing to publish.
+- **`test`** — writes dummy pages locally; push if you want those live for a browser rehearsal.
+- **`draw`** (including a second draw) — overwrites local pages and bumps the draw number; push again so the public URLs match the new `delivery.csv`. Old published links stay until you push, then they show as superseded.
+- **`verify`** — decrypts locally from `delivery.csv` after gifts; it does not touch Pages.
+
 ## `santa draw` workflows
 
 ### A) Draw with output files only (current behavior)
