@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Secret Santa pick</title>
+  <title>Pick superseded</title>
   <style>:root {
   --pine: #143528;
   --pine-deep: #0c241c;
@@ -521,85 +521,11 @@ noscript p { text-align: center; }
       <div class="garland desktop-only" aria-hidden="true"></div>
       <div class="card-body">
         <p class="ornament">Family · Secret Santa</p>
-        <h1>Unwrap your pick</h1>
+        <h1>This pick has been superseded</h1>
         <p class="holly" aria-hidden="true">✦ ❄ ✦</p>
-        <p class="muted">Open this page in Safari or Chrome. Type the passphrase from your email. Do not share this page or passphrase.</p>
-        <form id="form">
-          <label for="passphrase">Passphrase</label>
-          <input id="passphrase" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required>
-          <button type="submit">Reveal my pick</button>
-        </form>
-        <p id="status" class="hint" hidden></p>
-        <div id="result" class="result" hidden></div>
-        <noscript><p class="error">JavaScript is required to decrypt your pick in the browser.</p></noscript>
+        <p class="muted">DRAW #2 is the current draw. Ignore earlier emails and use the latest link.</p>
       </div>
     </article>
   </main>
-  <script id="payload" type="application/json">{"v":1,"kdf":"pbkdf2-sha256","iter":210000,"salt":"HIeuKPP0HaMm3F7mNCPmVg==","iv":"F7GHMBcs8hlFDovgrp64Sg==","ct":"h2zac8PQBYM2Pg8W+JXZ2BG6ztLb6Wec7DjfEcii30J1RtdfqyJn4eFItsw9W2BY","mac":"PqmFsN7zMRpnFJ8mf00q0oP1Wi/um4amZEDi4lSuosc="}</script>
-  <script>
-    function b64(s) {
-      const bin = atob(s);
-      const out = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-      return out;
-    }
-    function concat(parts) {
-      let n = 0;
-      for (const p of parts) n += p.length;
-      const out = new Uint8Array(n);
-      let o = 0;
-      for (const p of parts) { out.set(p, o); o += p.length; }
-      return out;
-    }
-    async function derive(passphrase, salt, iterations) {
-      const material = await crypto.subtle.importKey(
-        "raw", new TextEncoder().encode(passphrase), "PBKDF2", false, ["deriveBits"]
-      );
-      const bits = await crypto.subtle.deriveBits(
-        { name: "PBKDF2", salt, iterations, hash: "SHA-256" }, material, 512
-      );
-      const bytes = new Uint8Array(bits);
-      return { aes: bytes.slice(0, 32), mac: bytes.slice(32) };
-    }
-    async function reveal(passphrase, payload) {
-      const salt = b64(payload.salt);
-      const iv = b64(payload.iv);
-      const ct = b64(payload.ct);
-      const mac = b64(payload.mac);
-      const keys = await derive(passphrase.trim(), salt, payload.iter);
-      const macKey = await crypto.subtle.importKey(
-        "raw", keys.mac, { name: "HMAC", hash: "SHA-256" }, false, ["verify"]
-      );
-      const ok = await crypto.subtle.verify("HMAC", macKey, mac, concat([salt, iv, ct]));
-      if (!ok) throw new Error("wrong");
-      const aesKey = await crypto.subtle.importKey(
-        "raw", keys.aes, { name: "AES-CBC" }, false, ["decrypt"]
-      );
-      const plain = await crypto.subtle.decrypt({ name: "AES-CBC", iv }, aesKey, ct);
-      return JSON.parse(new TextDecoder().decode(plain));
-    }
-    const form = document.getElementById("form");
-    const status = document.getElementById("status");
-    const result = document.getElementById("result");
-    const payload = JSON.parse(document.getElementById("payload").textContent);
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      status.hidden = true;
-      result.hidden = true;
-      const passphrase = document.getElementById("passphrase").value;
-      try {
-        const pick = await reveal(passphrase, payload);
-        result.innerHTML =
-          '<p class="for"><strong></strong>, your Secret Santa pick is</p>' +
-          '<p class="pick"><strong></strong></p>';
-        result.querySelectorAll("strong")[0].textContent = pick.giver;
-        result.querySelectorAll("strong")[1].textContent = pick.receiver;
-        result.hidden = false;
-      } catch (err) {
-        status.textContent = "That passphrase did not work. Check the email and try again.";
-        status.hidden = false;
-      }
-    });
-  </script>
 </body>
 </html>
